@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NDVI Analysis Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: Arial, sans-serif; background: #f9f9f9; }
+        .container { width: 90%; margin: auto; padding: 20px; }
+        .chart { margin-bottom: 40px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background: #eee; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>NDVI Analysis Dashboard</h1>
+
+    <!-- Stress Area Distribution -->
+    <div class="chart">
+        <h2>Stress Area Distribution</h2>
+        <img src="data:image/png;base64,{{ stress_img }}" alt="Stress Chart">
+        <p><strong>Stress Coverage:</strong> {{ stress_percent }}%</p>
+    </div>
+
+    <!-- Fungal Stress Severity -->
+    <div class="chart">
+        <h2>Fungal Stress Severity</h2>
+        <img src="data:image/png;base64,{{ severity_img }}" alt="Severity Index">
+        <p><strong>Severity Index:</strong> {{ severity_index }}</p>
+    </div>
+
+    <!-- FSSI/SAD Zone Distribution -->
+    <div class="chart">
+        <h2>FSSI/SAD Distribution (%)</h2>
+        <img src="data:image/png;base64,{{ zones_img }}" alt="FSSI/SAD Distribution">
+    </div>
+
+    <!-- Pixel Counts Overall -->
+    <div class="chart">
+        <h2>Pixel Counts (Overall)</h2>
+        <table>
+            <tr>
+                <th>Inanimate</th>
+                <th>Unhealthy</th>
+                <th>Moderately Unhealthy</th>
+                <th>Healthy</th>
+            </tr>
+            <tr>
+                <td style="color:#1f78b4">{{ pixel_counts["Inanimate"] }}</td>
+                <td style="color:#e31a1c">{{ pixel_counts["Unhealthy"] }}</td>
+                <td style="color:#b2df8a">{{ pixel_counts["Moderately Unhealthy"] }}</td>
+                <td style="color:#33a02c">{{ pixel_counts["Healthy"] }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Yield Prediction -->
+    <div class="chart">
+        <h2>Yield Prediction</h2>
+        <p>{{ yield_prediction }}</p>
+    </div>
+
+    <a href="{{ url_for('index') }}">← Back to Upload</a>
+</div>
+</body>
+</html>

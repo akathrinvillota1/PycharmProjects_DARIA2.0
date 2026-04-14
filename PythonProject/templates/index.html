@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DARIA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+      function updateValue(val) {
+        document.getElementById('sliderValue').innerText = val;
+      }
+    </script>
+    <!-- Include Plotly.js for NDVI display -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>DARIA: Drone-Assisted Rice Infection Analysis</h1>
+
+        <!-- Upload Form -->
+        <form id="uploadForm" method="post" enctype="multipart/form-data">
+            <label>Upload Orthomosaic GeoTIFF:</label>
+            <input type="file" name="orthomosaic" accept=".tif,.tiff" required><br>
+
+            <!-- Optional NDVI Threshold slider (commented) -->
+            <!--
+            <label>NDVI Threshold:</label>
+            <input type="range" min="0" max="1" step="0.01" value="0.3"
+                   name="threshold" oninput="updateValue(this.value)">
+            <span id="sliderValue">0.3</span><br>
+            -->
+
+            <button type="submit">Analyze</button>
+        </form>
+
+        <!-- NDVI Display Section -->
+        <div id="ndvi-display" style="width: 800px; height: 600px; margin: 30px auto 0;"></div>
+
+
+        <!-- Analyze button to go to dashboard -->
+        <form action="/analyze" method="POST">
+            <button type="submit" id="analyze-btn" style="margin-top: 20px;">Analyze NDVI & Go to Dashboard</button>
+        </form>
+    </div>
+
+    <script>
+    const ndviDisplay = document.getElementById('ndvi-display');
+    const ndviArray = {{ ndvi_array|tojson }};
+
+    if(ndviArray) {
+        const height = ndviArray.length;
+        const width = ndviArray[0].length;
+
+        // NDVI colors
+        const colorscale = [
+            [0, 'brown'],
+            [0.25, 'yellow'],
+            [0.5, 'lightgreen'],
+            [0.75, 'green'],
+            [1, 'darkgreen']
+        ];
+
+        // Plotly heatmap
+        const data = [{
+            z: ndviArray,
+            type: 'heatmap',
+            colorscale: colorscale,
+            colorbar: { title: 'NDVI' },
+            hovertemplate: 'X: %{x}<br>Y: %{y}<br>NDVI: %{z}<extra></extra>'
+        }];
+
+        // Layout with Cartesian grid and quadrants
+        const layout = {
+            title: "NDVI Pixel Visualization",
+            xaxis: {
+                title: "X Pixels",
+                showgrid: true,
+                gridcolor: 'rgba(255,255,255,0.3)',
+                zeroline: true,
+                zerolinecolor: 'white',
+                zerolinewidth: 2
+            },
+            yaxis: {
+                title: "Y Pixels",
+                showgrid: true,
+                gridcolor: 'rgba(255,255,255,0.3)',
+                zeroline: true,
+                zerolinecolor: 'white',
+                zerolinewidth: 2,
+                scaleanchor: "x"
+            },
+            plot_bgcolor: "#222",
+            paper_bgcolor: "#222",
+            font: { color: "#fff" }
+        };
+
+        Plotly.newPlot(ndviDisplay, data, layout, {responsive: true});
+    }
+    </script>
+</body>
+</html>
